@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pol brand mark: a turquoise arch bridge. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="28dp"
+    android:viewportWidth="110"
+    android:viewportHeight="70">
+    <!-- arch -->
+    <path
+        android:pathData="M10,48 Q55,0 100,48"
+        android:strokeColor="#2DD4BF"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- deck -->
+    <path
+        android:pathData="M4,48 L106,48"
+        android:strokeColor="#2DD4BF"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- hangers -->
+    <path
+        android:pathData="M32,28 L32,48 M55,22 L55,48 M78,28 L78,48"
+        android:strokeColor="#2DD4BF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- water -->
+    <path
+        android:pathData="M20,62 Q30,57 40,62 Q50,67 60,62 Q70,57 80,62 Q90,67 100,62"
+        android:strokeColor="#5EEAD4"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+</vector>

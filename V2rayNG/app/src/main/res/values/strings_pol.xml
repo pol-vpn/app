@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pol VPN texts. Persian is the only audience, so they are not translated. -->
+<resources>
+    <string name="pol_brand" translatable="false">پل</string>
+    <string name="pol_tagline" translatable="false">پلی میان تو و عزیزانت</string>
+    <string name="pol_connect" translatable="false">اتصال</string>
+    <string name="pol_disconnect" translatable="false">قطع</string>
+    <string name="pol_status_connected" translatable="false">متصل هستید ✓</string>
+    <string name="pol_status_disconnected" translatable="false">قطع است</string>
+    <string name="pol_status_no_link" translatable="false">اول لینک اکانت را وارد کنید</string>
+    <string name="pol_account_label" translatable="false">اکانت شما</string>
+    <string name="pol_account_empty" translatable="false">هنوز لینکی وارد نشده</string>
+    <string name="pol_add_clipboard" translatable="false">افزودن از کلیپ‌بورد</string>
+    <string name="pol_add_qr" translatable="false">اسکن QR</string>
+    <string name="pol_advanced" translatable="false">تنظیمات پیشرفته</string>
+    <string name="pol_back_simple" translatable="false">بازگشت به صفحهٔ ساده پل</string>
+    <string name="pol_credit" translatable="false">طرح و اجرا: مهدی آزاده</string>
+
+    <string name="pol_guide_title" translatable="false">راهنمای اتصال</string>
+    <string name="pol_guide_ok" translatable="false">متوجه شدم</string>
+    <string name="pol_guide_step1" translatable="false">لینکی را که برایتان فرستاده‌ایم (با vless:// شروع می‌شود) لمس کنید و نگه دارید، بعد «کپی» را بزنید.</string>
+    <string name="pol_guide_step2" translatable="false">در همین صفحه دکمهٔ «افزودن از کلیپ‌بورد» را بزنید. اسم اکانتتان در کادر «اکانت شما» دیده می‌شود.</string>
+    <string name="pol_guide_step3" translatable="false">دکمهٔ گرد «اتصال» را بزنید و درخواست VPN را با «OK» تأیید کنید. وقتی دکمه فیروزه‌ای شد، وصل هستید.</string>
+    <string name="pol_guide_trouble_title" translatable="false">اگر وصل نشد</string>
+    <string name="pol_guide_trouble_body" translatable="false">• لینک باید کامل کپی شده باشد.\n• یک بار «قطع» و دوباره «اتصال» را بزنید.\n• اینترنت را عوض کنید (وای‌فای ↔ دیتا).\n• ساعت گوشی روی حالت خودکار باشد.\n• باز هم وصل نشد؟ به ما پیام بدهید.\n\n⚠️ لینک مخصوص شماست، آن را به کس دیگری ندهید.</string>
+
+    <string name="pol_about_title" translatable="false">دربارهٔ پل</string>
+    <string name="pol_about_tagline" translatable="false">پلی میان تو و عزیزانت</string>
+    <string name="pol_about_credit_title" translatable="false">طرح و اجرا</string>
+    <string name="pol_about_credit_name" translatable="false">مهدی آزاده</string>
+    <string name="pol_about_built" translatable="false">ساخته‌شده با همکاری Claude</string>
+    <string name="pol_about_copyright" translatable="false">© ۲۰۲۶ پل – Pol VPN · همهٔ حقوق برند محفوظ است.</string>
+    <string name="pol_about_oss" translatable="false">موتور اتصال این برنامه بر پایهٔ پروژه‌های متن‌باز v2rayNG و Xray-core (مجوز GPL-3.0) ساخته شده است.</string>
+    <string name="pol_about_source" translatable="false">کد منبع و مجوزها</string>
+
+    <!-- Subscription usage on the home screen -->
+    <string name="pol_usage_volume" translatable="false">حجم باقی‌مانده</string>
+    <string name="pol_usage_days" translatable="false">زمان باقی‌مانده</string>
+    <string name="pol_usage_unlimited" translatable="false">نامحدود</string>
+    <string name="pol_usage_of" translatable="false">%1$s از %2$s</string>
+    <string name="pol_usage_days_value" translatable="false">%1$s روز</string>
+    <string name="pol_usage_less_than_day" translatable="false">کمتر از یک روز</string>
+    <string name="pol_usage_expired" translatable="false">تمام شده</string>
+    <string name="pol_usage_gb" translatable="false">%1$s گیگ</string>
+    <string name="pol_usage_mb" translatable="false">%1$s مگ</string>
+    <string name="pol_support" translatable="false">پشتیبانی و تماس با ما</string>
+    <!-- Used only when the panel sends no Support URL. Empty = button hidden. -->
+    <string name="pol_support_url" translatable="false"></string>
+    <string name="pol_usage_need_sub" translatable="false">برای دیدن حجم و روزهای باقی‌مانده، «لینک اشتراک» را از پشتیبانی بگیر و با دکمهٔ کپی وارد کن.</string>
+</resources>
