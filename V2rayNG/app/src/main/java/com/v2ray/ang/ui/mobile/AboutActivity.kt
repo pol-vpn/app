@@ -84,23 +84,18 @@ private fun PolAboutHeader() {
             .padding(vertical = 24.dp, horizontal = 20.dp)
     ) {
         Image(
-            painter = painterResource(R.drawable.pol_lion_sun),
-            contentDescription = null,
-            modifier = Modifier.size(width = 224.dp, height = 128.dp)
-        )
-        Spacer(Modifier.height(12.dp))
-        Image(
             painter = painterResource(R.drawable.ic_pol_bridge),
             contentDescription = null,
-            modifier = Modifier.size(width = 66.dp, height = 42.dp)
+            modifier = Modifier.size(width = 96.dp, height = 61.dp)
         )
+        Spacer(Modifier.height(4.dp))
         Text(stringResource(R.string.pol_brand), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Text("POL VPN", color = PolColors.Turquoise, fontSize = 12.sp, letterSpacing = 4.sp)
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.pol_about_tagline), color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp)
         Spacer(Modifier.height(20.dp))
         Text(stringResource(R.string.pol_about_credit_title), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-        Text(stringResource(R.string.pol_about_credit_name), color = PolColors.Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.pol_about_credit_name), color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp)
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.pol_about_built), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
         Spacer(Modifier.height(16.dp))

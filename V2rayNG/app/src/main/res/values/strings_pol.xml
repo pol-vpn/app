@@ -47,4 +47,11 @@
     <!-- Used only when the panel sends no Support URL. Empty = button hidden. -->
     <string name="pol_support_url" translatable="false"></string>
     <string name="pol_usage_need_sub" translatable="false">برای دیدن حجم و روزهای باقی‌مانده، «لینک اشتراک» را از پشتیبانی بگیر و با دکمهٔ کپی وارد کن.</string>
+
+    <!-- Referral -->
+    <string name="pol_ref_title" translatable="false">پل را به دوستت معرفی کن 🎁</string>
+    <string name="pol_ref_body" translatable="false">هر دوستی که با کد تو خرید کند، برایت هدیه دارد.</string>
+    <string name="pol_ref_code" translatable="false">کد معرف تو</string>
+    <string name="pol_ref_share" translatable="false">فرستادن کد برای دوست</string>
+    <string name="pol_ref_share_text" translatable="false">من از VPN «پل» استفاده می‌کنم 🌉\nاگه تو هم خواستی، به خودم بگو یا توی اینستاگرام به این پیج پیام بده:\nhttps://www.instagram.com/pixelpuls.studio\n\nموقع خرید این کد معرف رو بگو:\n%1$s</string>
 </resources>
