@@ -328,6 +328,56 @@ fun PolHomeScreen(
                 )
             }
 
+            // Referral: the account's own code, ready to send to a friend.
+            val referralCode = remember(profileName) { PolReferral.codeFrom(profileName) }
+            if (referralCode != null) {
+                val shareContext = LocalContext.current
+                val shareText = stringResource(R.string.pol_ref_share_text, referralCode)
+                Spacer(Modifier.height(14.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color.White.copy(alpha = 0.07f))
+                        .border(1.dp, PolColors.Gold.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+                        .padding(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.pol_ref_title),
+                        color = PolColors.Gold,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.pol_ref_body),
+                        color = Color.White.copy(alpha = 0.75f),
+                        fontSize = 13.sp,
+                        lineHeight = 20.sp
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    UsageRow(stringResource(R.string.pol_ref_code), referralCode, PolColors.Turquoise)
+                    Spacer(Modifier.height(12.dp))
+                    PolActionButton(
+                        text = stringResource(R.string.pol_ref_share),
+                        icon = R.drawable.ic_share_24dp,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            runCatching {
+                                shareContext.startActivity(
+                                    Intent.createChooser(
+                                        Intent(Intent.ACTION_SEND)
+                                            .setType("text/plain")
+                                            .putExtra(Intent.EXTRA_TEXT, shareText),
+                                        null
+                                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+
             // First run: show the short guide inline until a link has been added.
             if (!hasProfile) {
                 Spacer(Modifier.height(18.dp))
