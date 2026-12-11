@@ -54,4 +54,8 @@
     <string name="pol_ref_code" translatable="false">کد معرف تو</string>
     <string name="pol_ref_share" translatable="false">فرستادن کد برای دوست</string>
     <string name="pol_ref_share_text" translatable="false">من از VPN «پل» استفاده می‌کنم 🌉\nاگه تو هم خواستی، به خودم بگو یا توی اینستاگرام به این پیج پیام بده:\nhttps://www.instagram.com/pixelpuls.studio\n\nموقع خرید این کد معرف رو بگو:\n%1$s</string>
+
+    <!-- Update notice -->
+    <string name="pol_update_ready" translatable="false">نسخهٔ جدید پل آماده است 🎉 (%1$s)</string>
+    <string name="pol_update_download" translatable="false">دانلود</string>
 </resources>

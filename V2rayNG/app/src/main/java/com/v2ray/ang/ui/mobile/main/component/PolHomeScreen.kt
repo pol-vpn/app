@@ -66,6 +66,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.v2ray.ang.handler.AngConfigManager
 import com.v2ray.ang.handler.SubscriptionInfoParser
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.PolUpdate
+import com.v2ray.ang.util.Utils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -117,6 +119,15 @@ fun PolHomeScreen(
                 runCatching { AngConfigManager.refreshUsageInfo(subscriptionId) }.getOrNull()
             } ?: usage
         }
+    }
+
+    // A newer Pol release, if there is one.
+    var newVersion by remember { mutableStateOf(PolUpdate.known()) }
+    LaunchedEffect(isRunning, resumeTick) {
+        if (isRunning) delay(2500)
+        newVersion = withContext(Dispatchers.IO) {
+            runCatching { PolUpdate.check(isRunning) }.getOrNull()
+        } ?: newVersion
     }
 
     if (showGuide) {
@@ -194,6 +205,34 @@ fun PolHomeScreen(
                         painter = painterResource(R.drawable.ic_settings_24dp),
                         contentDescription = stringResource(R.string.pol_advanced),
                         tint = Color.White
+                    )
+                }
+            }
+
+            newVersion?.let { version ->
+                val updateContext = LocalContext.current
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(PolColors.Gold)
+                        .clickable { Utils.openUri(updateContext, PolUpdate.downloadUrl()) }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.pol_update_ready, faDigits(version)),
+                        color = PolColors.NavyDeep,
+                        fontSize = 14.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.pol_update_download),
+                        color = PolColors.NavyDeep,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }

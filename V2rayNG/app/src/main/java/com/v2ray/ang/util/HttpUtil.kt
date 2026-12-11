@@ -276,6 +276,21 @@ object HttpUtil {
         return builder.build()
     }
 
+    /** Pol: where [url] redirects to, without following it. Null on any failure. */
+    fun getRedirectLocation(
+        url: String,
+        timeout: Int,
+        httpPort: Int = 0,
+        proxyUsername: String? = null,
+        proxyPassword: String? = null
+    ): String? = try {
+        buildOkHttpClient(timeout, httpPort, proxyUsername, proxyPassword, followRedirects = false)
+            .newCall(Request.Builder().url(url).head().build())
+            .execute().use { if (it.isRedirect) it.header("Location") else null }
+    } catch (_: Exception) {
+        null
+    }
+
     private fun resolveLocation(baseUrl: String, raw: String): String? {
         return try {
             val locUri = URI(raw)
