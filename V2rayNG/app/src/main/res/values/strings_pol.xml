@@ -14,7 +14,6 @@
     <string name="pol_add_qr" translatable="false">اسکن QR</string>
     <string name="pol_advanced" translatable="false">تنظیمات پیشرفته</string>
     <string name="pol_back_simple" translatable="false">بازگشت به صفحهٔ ساده پل</string>
-    <string name="pol_credit" translatable="false">طرح و اجرا: مهدی آزاده</string>
 
     <string name="pol_guide_title" translatable="false">راهنمای اتصال</string>
     <string name="pol_guide_ok" translatable="false">متوجه شدم</string>
@@ -26,8 +25,6 @@
 
     <string name="pol_about_title" translatable="false">دربارهٔ پل</string>
     <string name="pol_about_tagline" translatable="false">پلی میان تو و عزیزانت</string>
-    <string name="pol_about_credit_title" translatable="false">طرح و اجرا</string>
-    <string name="pol_about_credit_name" translatable="false">مهدی آزاده</string>
     <string name="pol_about_built" translatable="false">ساخته‌شده با همکاری Claude</string>
     <string name="pol_about_copyright" translatable="false">© ۲۰۲۶ پل – Pol VPN · همهٔ حقوق برند محفوظ است.</string>
     <string name="pol_about_oss" translatable="false">موتور اتصال این برنامه بر پایهٔ پروژه‌های متن‌باز v2rayNG و Xray-core (مجوز GPL-3.0) ساخته شده است.</string>

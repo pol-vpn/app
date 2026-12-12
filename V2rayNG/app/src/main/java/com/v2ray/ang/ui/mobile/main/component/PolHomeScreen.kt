@@ -425,14 +425,6 @@ fun PolHomeScreen(
 
             Spacer(Modifier.weight(1f, fill = true))
             Spacer(Modifier.height(32.dp))
-
-            Text(
-                text = stringResource(R.string.pol_credit),
-                color = Color.White.copy(alpha = 0.55f),
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
         }
     }
 }

@@ -94,9 +94,6 @@ private fun PolAboutHeader() {
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.pol_about_tagline), color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp)
         Spacer(Modifier.height(20.dp))
-        Text(stringResource(R.string.pol_about_credit_title), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-        Text(stringResource(R.string.pol_about_credit_name), color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp)
-        Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.pol_about_built), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
         Spacer(Modifier.height(16.dp))
         Text(
