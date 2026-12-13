@@ -42,7 +42,7 @@
     <string name="pol_usage_mb" translatable="false">%1$s مگ</string>
     <string name="pol_support" translatable="false">پشتیبانی و تماس با ما</string>
     <!-- Used only when the panel sends no Support URL. Empty = button hidden. -->
-    <string name="pol_support_url" translatable="false"></string>
+    <string name="pol_support_url" translatable="false">mailto:polapp724@gmail.com</string>
     <string name="pol_usage_need_sub" translatable="false">برای دیدن حجم و روزهای باقی‌مانده، «لینک اشتراک» را از پشتیبانی بگیر و با دکمهٔ کپی وارد کن.</string>
 
     <!-- Referral -->

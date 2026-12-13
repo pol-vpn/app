@@ -26,7 +26,7 @@ object SubscriptionInfoParser {
     /** Values at or above this are epoch milliseconds, not seconds (year 5138 in seconds). */
     private const val MILLIS_THRESHOLD = 100_000_000_000L
 
-    private val SAFE_SCHEMES = setOf("http", "https", "tg")
+    private val SAFE_SCHEMES = setOf("http", "https", "tg", "mailto")
     private val TELEGRAM_HOSTS = setOf("t.me", "telegram.me", "telegram.dog", "telegram.org")
 
     /**
@@ -75,6 +75,7 @@ object SubscriptionInfoParser {
         val uri = runCatching { URI(value) }.getOrNull() ?: return null
         val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return null
         if (scheme !in SAFE_SCHEMES) return null
+        if (scheme == "mailto") return value.takeIf { Regex("^mailto:[^@\\s?]+@[^@\\s?]+\\.[A-Za-z]{2,}$", RegexOption.IGNORE_CASE).matches(it) }
         if (scheme != "tg" && uri.host.isNullOrEmpty()) return null
         return value
     }
