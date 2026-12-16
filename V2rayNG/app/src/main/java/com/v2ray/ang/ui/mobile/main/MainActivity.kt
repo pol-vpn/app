@@ -28,6 +28,7 @@ import com.v2ray.ang.ui.mobile.BackupActivity
 import com.v2ray.ang.ui.mobile.CheckUpdateActivity
 import com.v2ray.ang.ui.mobile.LogcatActivity
 import com.v2ray.ang.ui.mobile.PerAppProxyActivity
+import com.v2ray.ang.ui.mobile.PolAppsActivity
 import com.v2ray.ang.ui.mobile.RoutingSettingActivity
 import com.v2ray.ang.ui.mobile.SettingsActivity
 import com.v2ray.ang.ui.mobile.SubSettingActivity
@@ -126,7 +127,11 @@ open class MainActivity : HelperBaseComponentActivity() {
                 mainViewModel = mainViewModel,
                 onAction = onAction,
                 onOpenAbout = { onNavigate(MainDestination.About) },
-                onOpenAdvanced = { advanced = true }
+                onOpenAdvanced = { advanced = true },
+                onOpenApps = {
+                    // This launcher restarts the connection on return when the choice has changed.
+                    settingsActivityLauncher.launch(Intent(this, PolAppsActivity::class.java))
+                }
             )
         }
     }

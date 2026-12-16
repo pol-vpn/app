@@ -7,6 +7,10 @@ object PolReferral {
     private val inboundPrefix = Regex("^reality-\\d+-", RegexOption.IGNORE_CASE)
     private val invalid = Regex("[^A-Z0-9]+")
 
+    /** "reality-1-Pol-004-Name|📊∞|⏳28D" -> "Pol-004-Name": what the customer should see. */
+    fun displayName(profileName: String?): String =
+        profileName.orEmpty().substringBefore('|').replace(inboundPrefix, "").trim()
+
     /**
      * "reality-1-Hoorya|📊41GB|⏳12D" -> "HOORYA". Returns null for trial accounts and for
      * names that do not come from the Pol panel or have no Latin letters.
@@ -18,6 +22,6 @@ object PolReferral {
             .uppercase(Locale.US)
             .replace(invalid, "-")
             .trim('-')
-        return code.takeIf { it.isNotEmpty() && !it.startsWith("TRIAL") }
+        return code.takeIf { it.isNotEmpty() && !it.startsWith("TRIAL") && !it.endsWith("-TEST") }
     }
 }

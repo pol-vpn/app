@@ -61,11 +61,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.SubscriptionUsageInfo
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
 import com.v2ray.ang.handler.AngConfigManager
-import com.v2ray.ang.handler.SubscriptionInfoParser
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.PolApps
 import com.v2ray.ang.handler.PolUpdate
 import com.v2ray.ang.util.Utils
 import kotlinx.coroutines.Dispatchers
@@ -75,6 +74,9 @@ import java.util.Locale
 import com.v2ray.ang.ui.mobile.compose.PolColors
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.vm.MainViewModel
+
+/** The last announcement this customer closed. */
+private const val KEY_ANNOUNCE_CLOSED = "pol_announce_closed"
 
 /**
  * Pol VPN home: one big connect button, the current account, and two ways to add a link.
@@ -86,7 +88,8 @@ fun PolHomeScreen(
     onAction: (MainAction) -> Unit,
     onOpenAbout: () -> Unit,
     onOpenAdvanced: () -> Unit,
-) {
+    onOpenApps: () -> Unit,
+) = PolRtl {
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val isRunning = uiState.isRunning
     val selectedGuid = uiState.selectedGuid
@@ -128,6 +131,32 @@ fun PolHomeScreen(
         newVersion = withContext(Dispatchers.IO) {
             runCatching { PolUpdate.check(isRunning) }.getOrNull()
         } ?: newVersion
+    }
+
+    // Quick access: which apps use Pol, and the two sheets.
+    val appsMode = remember(resumeTick) { PolApps.mode() }
+    val appsCount = remember(resumeTick) { PolApps.selection(appsMode).size }
+    var showUpdate by rememberSaveable { mutableStateOf(false) }
+    var showSupport by rememberSaveable { mutableStateOf(false) }
+    if (showUpdate) {
+        PolUpdateSheet(
+            isRunning = isRunning,
+            onResult = { newVersion = it },
+            onDismiss = { showUpdate = false }
+        )
+    }
+    if (showSupport) {
+        val panelUrl = usage?.supportUrl
+            ?: MmkvManager.decodeSubscriptions().firstNotNullOfOrNull { it.subscription.usageInfo?.supportUrl }
+        PolSupportSheet(
+            contacts = polContacts(
+                panelUrl,
+                stringResource(R.string.pol_support_telegram_url),
+                stringResource(R.string.pol_support_imo_number),
+                stringResource(R.string.pol_support_email_url)
+            ),
+            onDismiss = { showSupport = false }
+        )
     }
 
     if (showGuide) {
@@ -222,7 +251,7 @@ fun PolHomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(R.string.pol_update_ready, faDigits(version)),
+                        text = stringResource(R.string.pol_update_ready, version),
                         color = PolColors.NavyDeep,
                         fontSize = 14.sp,
                         modifier = Modifier.weight(1f)
@@ -234,6 +263,16 @@ fun PolHomeScreen(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
+                }
+            }
+
+            // Message to all customers, until this customer closes it.
+            var dismissed by remember { mutableStateOf(MmkvManager.decodeSettingsString(KEY_ANNOUNCE_CLOSED)) }
+            usage?.announce?.takeIf { it != dismissed }?.let { message ->
+                Spacer(Modifier.height(14.dp))
+                PolAnnouncementCard(message) {
+                    MmkvManager.encodeSettings(KEY_ANNOUNCE_CLOSED, message)
+                    dismissed = message
                 }
             }
 
@@ -295,7 +334,7 @@ fun PolHomeScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = if (hasProfile) profileName.orEmpty().ifEmpty { "—" }
+                    text = if (hasProfile) PolReferral.displayName(profileName).ifEmpty { "—" }
                     else stringResource(R.string.pol_account_empty),
                     color = Color.White,
                     fontSize = 16.sp,
@@ -320,12 +359,23 @@ fun PolHomeScreen(
                 }
             }
 
+            val quickAccess = @Composable {
+                PolQuickAccess(
+                    appsMode = appsMode,
+                    appsCount = appsCount,
+                    updateReady = newVersion != null,
+                    onApps = onOpenApps,
+                    onUpdate = { showUpdate = true },
+                    onSupport = { showSupport = true }
+                )
+            }
             Spacer(Modifier.height(14.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+
                 PolActionButton(
                     text = stringResource(R.string.pol_add_clipboard),
                     icon = R.drawable.ic_copy,
@@ -340,31 +390,10 @@ fun PolHomeScreen(
                 )
             }
 
-            // Support: link set in the panel (Subscription → Support URL), else the built-in one.
-            val fallbackSupport = stringResource(R.string.pol_support_url)
-            val supportUrl = remember(usage, uiState.groups) {
-                usage?.supportUrl
-                    ?: MmkvManager.decodeSubscriptions()
-                        .firstNotNullOfOrNull { it.subscription.usageInfo?.supportUrl }
-                    ?: SubscriptionInfoParser.sanitizeLink(fallbackSupport)
-            }
-            if (supportUrl != null) {
-                val context = LocalContext.current
-                Spacer(Modifier.height(12.dp))
-                PolActionButton(
-                    text = stringResource(R.string.pol_support),
-                    icon = if (SubscriptionInfoParser.isTelegramLink(supportUrl)) R.drawable.ic_telegram_24dp
-                    else R.drawable.ic_feedback_24dp,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse(supportUrl))
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            )
-                        }
-                    }
-                )
+            // Without an account the guide comes first, so the tiles move below it.
+            if (hasProfile) {
+                Spacer(Modifier.height(18.dp))
+                quickAccess()
             }
 
             // Referral: the account's own code, ready to send to a friend.
@@ -421,6 +450,8 @@ fun PolHomeScreen(
             if (!hasProfile) {
                 Spacer(Modifier.height(18.dp))
                 PolGuideCard(showTroubleshooting = false)
+                Spacer(Modifier.height(18.dp))
+                quickAccess()
             }
 
             Spacer(Modifier.weight(1f, fill = true))
@@ -495,7 +526,7 @@ private fun polSize(bytes: Long): String {
     }
 }
 
-private fun faDigits(s: String): String = buildString {
+internal fun faDigits(s: String): String = buildString {
     for (c in s) append(
         when (c) {
             in '0'..'9' -> '۰' + (c - '0')

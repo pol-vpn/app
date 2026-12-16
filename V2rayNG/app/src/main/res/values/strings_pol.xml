@@ -17,7 +17,7 @@
 
     <string name="pol_guide_title" translatable="false">راهنمای اتصال</string>
     <string name="pol_guide_ok" translatable="false">متوجه شدم</string>
-    <string name="pol_guide_step1" translatable="false">لینکی را که برایتان فرستاده‌ایم (با vless:// شروع می‌شود) لمس کنید و نگه دارید، بعد «کپی» را بزنید.</string>
+    <string name="pol_guide_step1" translatable="false">لینکی را که برایتان فرستاده‌ایم لمس کنید و نگه دارید، بعد «کپی» را بزنید.</string>
     <string name="pol_guide_step2" translatable="false">در همین صفحه دکمهٔ «افزودن از کلیپ‌بورد» را بزنید. اسم اکانتتان در کادر «اکانت شما» دیده می‌شود.</string>
     <string name="pol_guide_step3" translatable="false">دکمهٔ گرد «اتصال» را بزنید و درخواست VPN را با «OK» تأیید کنید. وقتی دکمه فیروزه‌ای شد، وصل هستید.</string>
     <string name="pol_guide_trouble_title" translatable="false">اگر وصل نشد</string>
@@ -41,8 +41,19 @@
     <string name="pol_usage_gb" translatable="false">%1$s گیگ</string>
     <string name="pol_usage_mb" translatable="false">%1$s مگ</string>
     <string name="pol_support" translatable="false">پشتیبانی و تماس با ما</string>
-    <!-- Used only when the panel sends no Support URL. Empty = button hidden. -->
-    <string name="pol_support_url" translatable="false">mailto:polapp724@gmail.com</string>
+    <!-- Used when the panel sends no Support URL of the same kind. -->
+    <string name="pol_support_telegram_url" translatable="false">https://t.me/Polapp724</string>
+    <string name="pol_support_email_url" translatable="false">mailto:polapp724@gmail.com</string>
+    <string name="pol_support_body" translatable="false">از هر راهی که برایتان راحت‌تر است پیام بدهید.</string>
+    <string name="pol_support_telegram" translatable="false">تلگرام</string>
+    <string name="pol_support_imo" translatable="false">ایمو</string>
+    <string name="pol_support_imo_number" translatable="false">+31684285698</string>
+    <string name="pol_support_imo_opened" translatable="false">شماره کپی شد؛ در جست‌وجوی ایمو بچسبانید.</string>
+    <string name="pol_support_imo_missing" translatable="false">ایمو روی گوشی پیدا نشد؛ شماره کپی شد.</string>
+    <string name="pol_support_email" translatable="false">ایمیل</string>
+    <string name="pol_support_other" translatable="false">راه تماس دیگر</string>
+    <string name="pol_support_note" translatable="false">تلگرام در ایران با پل روشن باز می‌شود. اگر پل وصل نمی‌شود، ایمیل یا ایمو بزنید.</string>
+    <string name="pol_support_copied" translatable="false">برنامه‌ای برای باز کردن پیدا نشد؛ نشانی کپی شد.</string>
     <string name="pol_usage_need_sub" translatable="false">برای دیدن حجم و روزهای باقی‌مانده، «لینک اشتراک» را از پشتیبانی بگیر و با دکمهٔ کپی وارد کن.</string>
 
     <!-- Referral -->
@@ -50,9 +61,55 @@
     <string name="pol_ref_body" translatable="false">هر دوستی که با کد تو خرید کند، برایت هدیه دارد.</string>
     <string name="pol_ref_code" translatable="false">کد معرف تو</string>
     <string name="pol_ref_share" translatable="false">فرستادن کد برای دوست</string>
-    <string name="pol_ref_share_text" translatable="false">من از VPN «پل» استفاده می‌کنم 🌉\nاگه تو هم خواستی، به خودم بگو یا توی اینستاگرام به این پیج پیام بده:\nhttps://www.instagram.com/pixelpuls.studio\n\nموقع خرید این کد معرف رو بگو:\n%1$s</string>
+    <string name="pol_ref_share_text" translatable="false">من از VPN «پل» استفاده می‌کنم 🌉\nاگه تو هم خواستی، به خودم بگو یا توی تلگرام به پل پیام بده:\nhttps://t.me/Polapp724\n\nدانلود اپ (اندروید):\nhttps://github.com/pol-vpn/app/releases/latest/download/Pol_VPN.apk\n\nموقع خرید این کد معرف رو بگو:\n%1$s</string>
 
     <!-- Update notice -->
     <string name="pol_update_ready" translatable="false">نسخهٔ جدید پل آماده است 🎉 (%1$s)</string>
     <string name="pol_update_download" translatable="false">دانلود</string>
+
+    <!-- Quick access -->
+    <string name="pol_back" translatable="false">بازگشت</string>
+    <string name="pol_quick_title" translatable="false">دسترسی سریع</string>
+    <string name="pol_quick_apps" translatable="false">انتخاب برنامه‌ها</string>
+    <string name="pol_quick_apps_all" translatable="false">همه از پل</string>
+    <string name="pol_quick_apps_only" translatable="false">فقط %1$s برنامه</string>
+    <string name="pol_quick_apps_except" translatable="false">همه به‌جز %1$s برنامه</string>
+    <string name="pol_quick_update" translatable="false">به‌روزرسانی</string>
+    <string name="pol_quick_version" translatable="false">نسخهٔ %1$s</string>
+    <string name="pol_quick_update_ready" translatable="false">نسخهٔ جدید آماده است</string>
+    <string name="pol_quick_support" translatable="false">پشتیبانی</string>
+    <string name="pol_quick_support_body" translatable="false">تلگرام، ایمو، ایمیل</string>
+
+    <!-- Update sheet -->
+    <string name="pol_update_checking" translatable="false">در حال بررسی…</string>
+    <string name="pol_update_available" translatable="false">نسخهٔ %1$s آماده است</string>
+    <string name="pol_update_available_body" translatable="false">بعد از دانلود، فایل را باز کنید و «نصب» را بزنید. اکانت و تنظیماتتان سر جایش می‌ماند.</string>
+    <string name="pol_update_download_new" translatable="false">دانلود نسخهٔ جدید</string>
+    <string name="pol_update_latest" translatable="false">پل شما به‌روز است</string>
+    <string name="pol_update_failed" translatable="false">بررسی انجام نشد</string>
+    <string name="pol_update_failed_body" translatable="false">اینترنت را بررسی کنید، یا پل را روشن کنید و دوباره امتحان کنید.</string>
+    <string name="pol_update_retry" translatable="false">دوباره امتحان کن</string>
+
+    <!-- Choosing apps -->
+    <string name="pol_apps_title" translatable="false">انتخاب برنامه‌ها</string>
+    <string name="pol_apps_all" translatable="false">همهٔ برنامه‌ها</string>
+    <string name="pol_apps_all_body" translatable="false">همه‌چیز از پل رد می‌شود. اگر مطمئن نیستید، همین را بگذارید.</string>
+    <string name="pol_apps_only" translatable="false">فقط برنامه‌های انتخابی</string>
+    <string name="pol_apps_only_body" translatable="false">مثلاً فقط اینستاگرام و یوتیوب از پل رد شوند. حجمتان کمتر مصرف می‌شود.</string>
+    <string name="pol_apps_except" translatable="false">همه به‌جز برنامه‌های انتخابی</string>
+    <string name="pol_apps_except_body" translatable="false">مثلاً بانک، اسنپ و دیوار با اینترنت معمولی کار کنند و بقیه از پل رد شوند.</string>
+    <string name="pol_apps_suggest_only" translatable="false">انتخاب خودکار برنامه‌های فیلترشده</string>
+    <string name="pol_apps_suggest_except" translatable="false">انتخاب خودکار برنامه‌های ایرانی</string>
+    <string name="pol_apps_suggest_none" translatable="false">برنامهٔ تازه‌ای پیدا نشد؛ از فهرست انتخاب کنید.</string>
+    <string name="pol_apps_search" translatable="false">جست‌وجوی برنامه</string>
+    <string name="pol_apps_count" translatable="false">%1$s برنامه انتخاب شده</string>
+    <string name="pol_apps_count_none" translatable="false">هنوز برنامه‌ای انتخاب نشده؛ فعلاً همه از پل رد می‌شوند.</string>
+    <string name="pol_apps_clear" translatable="false">پاک کردن انتخاب‌ها</string>
+    <string name="pol_apps_not_found" translatable="false">برنامه‌ای پیدا نشد.</string>
+    <string name="pol_apps_done" translatable="false">تمام</string>
+
+    <!-- Message to all customers -->
+    <string name="pol_announce_title" translatable="false">پیام پل</string>
+    <string name="pol_announce_close" translatable="false">بستن پیام</string>
 </resources>
+

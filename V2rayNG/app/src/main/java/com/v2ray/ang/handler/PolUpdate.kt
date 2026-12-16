@@ -24,7 +24,24 @@ object PolUpdate {
         val now = System.currentTimeMillis()
         val age = now - MmkvManager.decodeSettingsLong(KEY_TIME, 0L)
         if (age in 0 until INTERVAL_MS) return known()
+        fetch(isRunning)
+        return known()
+    }
 
+    sealed interface Result {
+        data class Available(val version: String) : Result
+        data object UpToDate : Result
+        data object Failed : Result
+    }
+
+    /** Checks right away, for the "check for update" button. Blocking. */
+    fun checkNow(isRunning: Boolean): Result {
+        if (!runCatching { fetch(isRunning) }.getOrDefault(false)) return Result.Failed
+        return known()?.let { Result.Available(it) } ?: Result.UpToDate
+    }
+
+    /** Asks GitHub for the latest version and stores it; false when it could not be read. */
+    private fun fetch(isRunning: Boolean): Boolean {
         val latest = "$RELEASES_URL/latest"
         var location = HttpUtil.getRedirectLocation(latest, 8000)
         if (location == null && isRunning) {
@@ -35,11 +52,10 @@ object PolUpdate {
                 SettingsManager.getSocksPassword()
             )
         }
-        versionFrom(location)?.let {
-            MmkvManager.encodeSettings(KEY_VERSION, it)
-            MmkvManager.encodeSettings(KEY_TIME, now)
-        }
-        return known()
+        val version = versionFrom(location) ?: return false
+        MmkvManager.encodeSettings(KEY_VERSION, version)
+        MmkvManager.encodeSettings(KEY_TIME, System.currentTimeMillis())
+        return true
     }
 
     fun downloadUrl(): String {

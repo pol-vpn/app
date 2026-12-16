@@ -283,6 +283,7 @@ class CoreVpnService : VpnService(), ServiceControl {
         // Handle the VPN service's own package according to the mode
         if (bypassApps) apps.add(selfPackageName) else apps.remove(selfPackageName)
 
+        var allowed = 0
         apps.forEach {
             try {
                 if (bypassApps) {
@@ -291,11 +292,14 @@ class CoreVpnService : VpnService(), ServiceControl {
                 } else {
                     // In proxy mode, only allow the selected apps
                     builder.addAllowedApplication(it)
+                    allowed++
                 }
             } catch (e: PackageManager.NameNotFoundException) {
                 LogUtil.e(AppConfig.TAG, "StartCore-VPN: Failed to configure app", e)
             }
         }
+        // Pol: every chosen app was uninstalled, so all apps are tunnelled; keep our own traffic out.
+        if (!bypassApps && allowed == 0) builder.addDisallowedApplication(selfPackageName)
     }
 
     /**

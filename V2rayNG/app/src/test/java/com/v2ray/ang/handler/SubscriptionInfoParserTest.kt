@@ -16,7 +16,7 @@ class SubscriptionInfoParserTest {
         title: String? = null,
         support: String? = null,
         web: String? = null,
-    ) = SubscriptionInfoParser.parse(userInfo, title, support, web, decode)
+    ) = SubscriptionInfoParser.parse(userInfo, title, support, web, decodeBase64 = decode)
 
     @Test
     fun noHeadersGivesNull() {

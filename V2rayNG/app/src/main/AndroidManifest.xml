@@ -146,6 +146,9 @@
             android:name=".ui.mobile.PerAppProxyActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.mobile.PolAppsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.mobile.AppPickerActivity"
             android:exported="false" />
         <activity
