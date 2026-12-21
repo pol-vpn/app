@@ -65,7 +65,7 @@ import kotlinx.coroutines.withContext
 fun PolRtl(content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, content = content)
 
-/** The three everyday tasks, one tap away: choose apps, check for an update, get help. */
+/** The everyday tasks, one tap away: choose apps, check for an update, get help, and the Telegram bot. */
 @Composable
 fun PolQuickAccess(
     appsMode: PolAppsMode,
@@ -115,6 +115,43 @@ fun PolQuickAccess(
                 status = stringResource(R.string.pol_quick_support_body),
                 modifier = Modifier.weight(1f),
                 onClick = onSupport
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        BotRow()
+    }
+}
+
+/** Opens Pol's Telegram bot, where customers buy, renew and see their account. */
+@Composable
+private fun BotRow() {
+    val context = LocalContext.current
+    val url = stringResource(R.string.pol_bot_url)
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.07f))
+            .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
+            .clickable(role = Role.Button) { openLink(context, url) }
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RoundIcon(R.drawable.ic_telegram_24dp, PolColors.Turquoise, 44)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.pol_quick_bot),
+                color = Color.White,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                stringResource(R.string.pol_quick_bot_body),
+                color = Color.White.copy(alpha = 0.55f),
+                fontSize = 12.sp
             )
         }
     }

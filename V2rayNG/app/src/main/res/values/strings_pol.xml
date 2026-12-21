@@ -80,6 +80,10 @@
     <string name="pol_quick_support" translatable="false">پشتیبانی</string>
     <string name="pol_quick_support_body" translatable="false">تلگرام، ایمو، ایمیل</string>
 
+    <string name="pol_quick_bot" translatable="false">ربات تلگرام پل</string>
+    <string name="pol_quick_bot_body" translatable="false">خرید، تمدید و دیدن حجم باقی‌مانده</string>
+    <string name="pol_bot_url" translatable="false">https://t.me/polapp724_bot</string>
+
     <!-- Update sheet -->
     <string name="pol_update_checking" translatable="false">در حال بررسی…</string>
     <string name="pol_update_available" translatable="false">نسخهٔ %1$s آماده است</string>
