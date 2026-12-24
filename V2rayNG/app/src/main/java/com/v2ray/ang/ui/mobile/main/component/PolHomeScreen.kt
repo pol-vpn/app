@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import com.v2ray.ang.ui.mobile.main.MainStatus
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -93,7 +95,6 @@ fun PolHomeScreen(
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val isRunning = uiState.isRunning
     val selectedGuid = uiState.selectedGuid
-    val statusText = mainViewModel.formatStatus(uiState.status)
     val profileName = remember(selectedGuid, uiState.groups) {
         selectedGuid?.let { MmkvManager.decodeServerConfig(it)?.remarks }
     }
@@ -121,6 +122,18 @@ fun PolHomeScreen(
             usage = withContext(Dispatchers.IO) {
                 runCatching { AngConfigManager.refreshUsageInfo(subscriptionId) }.getOrNull()
             } ?: usage
+        }
+    }
+
+    // Ping: measured by itself a few seconds after connecting and whenever the app comes back
+    // to the front, so the customer sees a number without having to find the button.
+    val currentStatus by rememberUpdatedState(uiState.status)
+    LaunchedEffect(isRunning, resumeTick) {
+        if (isRunning) {
+            delay(4000)
+            if (currentStatus !is MainStatus.Testing && currentStatus !is MainStatus.TestProgress) {
+                onAction(MainAction.TestCurrentServer)
+            }
         }
     }
 
@@ -303,16 +316,9 @@ fun PolHomeScreen(
                 fontWeight = FontWeight.Bold
             )
             if (isRunning) {
-                Text(
-                    text = statusText,
-                    color = Color.White.copy(alpha = 0.6f),
-                    fontSize = 13.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(top = 4.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onAction(MainAction.TestCurrentServer) }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                PolPingChip(
+                    status = uiState.status,
+                    onTest = { onAction(MainAction.TestCurrentServer) }
                 )
             }
 

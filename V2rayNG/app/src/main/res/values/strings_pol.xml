@@ -115,5 +115,16 @@
     <!-- Message to all customers -->
     <string name="pol_announce_title" translatable="false">پیام پل</string>
     <string name="pol_announce_close" translatable="false">بستن پیام</string>
+
+    <!-- Ping under the connect button -->
+    <string name="pol_ping_value" translatable="false">پینگ %1$s میلی‌ثانیه · %2$s</string>
+    <string name="pol_ping_good" translatable="false">خوب</string>
+    <string name="pol_ping_ok" translatable="false">متوسط</string>
+    <string name="pol_ping_slow" translatable="false">کند</string>
+    <string name="pol_ping_hint" translatable="false">عدد کمتر یعنی سریع‌تر · برای سنجش دوباره لمس کنید</string>
+    <string name="pol_ping_testing" translatable="false">در حال سنجش پینگ…</string>
+    <string name="pol_ping_measure" translatable="false">سنجش پینگ</string>
+    <string name="pol_ping_failed" translatable="false">اتصال جواب نداد</string>
+    <string name="pol_ping_retry" translatable="false">لمس کنید تا دوباره امتحان شود</string>
 </resources>
 

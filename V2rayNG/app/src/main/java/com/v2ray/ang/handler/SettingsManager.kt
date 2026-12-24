@@ -50,9 +50,15 @@ object SettingsManager {
      */
     private fun initRoutingRulesets(context: Context) {
         val exist = MmkvManager.decodeRoutingRulesets()
-        if (exist.isNullOrEmpty()) {
-            val rulesetList = getPresetRoutingRulesets(context)
-            MmkvManager.encodeRoutingRulesets(rulesetList)
+        // Pol: Iranian sites and IPs go direct (they often refuse foreign IPs). New installs
+        // start with the Iran preset; older installs, which got the upstream China preset,
+        // are switched once.
+        if (PolRouting.needsIranPreset(exist.isNullOrEmpty(), MmkvManager.decodeSettingsBool(PolRouting.KEY_IRAN_PRESET))) {
+            val rulesetList = getPresetRoutingRulesets(context, RoutingType.WHITE_IRAN)
+            if (!rulesetList.isNullOrEmpty()) {
+                resetRoutingRulesetsCommon(rulesetList)
+                MmkvManager.encodeSettings(PolRouting.KEY_IRAN_PRESET, true)
+            }
         }
     }
 
