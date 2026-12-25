@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.v2ray.ang.handler.AngConfigManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.PolApps
+import com.v2ray.ang.handler.PolAutoPick
 import com.v2ray.ang.handler.PolUpdate
 import com.v2ray.ang.util.Utils
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +77,16 @@ import java.util.Locale
 import com.v2ray.ang.ui.mobile.compose.PolColors
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.vm.MainViewModel
+
+/**
+ * The way of the selected server and whether the customer chose it by hand, or null when the
+ * account has only one way (then there is nothing to choose and nothing to show).
+ */
+private fun polRouteOf(guid: String?): Pair<PolAutoPick.Route, Boolean>? = runCatching {
+    if (PolAutoPick.candidates(guid).isEmpty()) return@runCatching null
+    val profile = guid?.let { MmkvManager.decodeServerConfig(it) } ?: return@runCatching null
+    PolAutoPick.routeOf(profile) to PolAutoPick.isManual(guid)
+}.getOrNull()
 
 /** The last announcement this customer closed. */
 private const val KEY_ANNOUNCE_CLOSED = "pol_announce_closed"
@@ -128,7 +139,8 @@ fun PolHomeScreen(
     // Ping: measured by itself a few seconds after connecting and whenever the app comes back
     // to the front, so the customer sees a number without having to find the button.
     val currentStatus by rememberUpdatedState(uiState.status)
-    LaunchedEffect(isRunning, resumeTick) {
+    // Also after the app moved the connection to another server by itself.
+    LaunchedEffect(isRunning, resumeTick, selectedGuid) {
         if (isRunning) {
             delay(4000)
             if (currentStatus !is MainStatus.Testing && currentStatus !is MainStatus.TestProgress) {
@@ -309,12 +321,34 @@ fun PolHomeScreen(
                 text = when {
                     !hasProfile -> stringResource(R.string.pol_status_no_link)
                     isRunning -> stringResource(R.string.pol_status_connected)
+                    uiState.polPicking -> stringResource(R.string.pol_route_finding)
                     else -> stringResource(R.string.pol_status_disconnected)
                 },
                 color = if (isRunning) PolColors.Turquoise else Color.White,
-                fontSize = 20.sp,
+                fontSize = if (!isRunning && uiState.polPicking) 17.sp else 20.sp,
                 fontWeight = FontWeight.Bold
             )
+            // Which way the app chose (only for accounts with more than one way).
+            val route = remember(selectedGuid, uiState.groups, isRunning, uiState.polPicking) {
+                polRouteOf(selectedGuid)
+            }
+            if (isRunning && route != null) {
+                Text(
+                    text = if (uiState.polPicking) stringResource(R.string.pol_route_finding)
+                    else stringResource(
+                        R.string.pol_route_line,
+                        stringResource(
+                            if (route.first == PolAutoPick.Route.FAST) R.string.pol_route_fast
+                            else R.string.pol_route_reliable
+                        ),
+                        stringResource(if (route.second) R.string.pol_route_manual else R.string.pol_route_auto)
+                    ),
+                    color = Color.White.copy(alpha = 0.7f),
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
             if (isRunning) {
                 PolPingChip(
                     status = uiState.status,

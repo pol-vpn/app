@@ -126,5 +126,14 @@
     <string name="pol_ping_measure" translatable="false">سنجش پینگ</string>
     <string name="pol_ping_failed" translatable="false">اتصال جواب نداد</string>
     <string name="pol_ping_retry" translatable="false">لمس کنید تا دوباره امتحان شود</string>
+
+    <!-- Automatic choice of the best way (server) of the account -->
+    <string name="pol_route_fast" translatable="false">راه سریع</string>
+    <string name="pol_route_reliable" translatable="false">راه مطمئن</string>
+    <string name="pol_route_auto" translatable="false">انتخاب خودکار</string>
+    <string name="pol_route_manual" translatable="false">انتخاب خودتان</string>
+    <string name="pol_route_line" translatable="false">%1$s · %2$s</string>
+    <string name="pol_route_finding" translatable="false">در حال پیدا کردن بهترین راه…</string>
+    <string name="pol_route_switched" translatable="false">راه قبلی جواب نداد؛ پل خودش راه دیگری را امتحان می‌کند</string>
 </resources>
 

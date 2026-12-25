@@ -31,7 +31,9 @@ data class MainUiState(
     val locateTarget: LocateTarget? = null,
     val confirmRemove: Boolean = false,
     val doubleColumnDisplay: Boolean = false,
-    val shareQRCodeBitmap: Bitmap? = null
+    val shareQRCodeBitmap: Bitmap? = null,
+    /** Pol: the servers of the subscription are being compared to pick the best one. */
+    val polPicking: Boolean = false
 )
 
 /**

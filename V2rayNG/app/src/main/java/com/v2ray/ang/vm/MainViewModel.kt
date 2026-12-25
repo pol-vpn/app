@@ -30,7 +30,9 @@ import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.matchesPattern
 import com.v2ray.ang.extension.serializable
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.core.LauncherManager
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.PolAutoPick
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.SubscriptionUpdater
 import com.v2ray.ang.helper.MessageHelper
@@ -48,7 +50,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
@@ -65,6 +69,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.PatternSyntaxException
 
@@ -210,6 +216,13 @@ class MainViewModel(
     private val testRequests = MainTestRequests()
     private var bulkTestJob: Job? = null
 
+    // ---------- Pol: automatic best server ----------
+    private var polPickRequestId: String? = null
+    private var polPickResults = Channel<RealPingResult>(Channel.UNLIMITED)
+    private var polPickJob: Deferred<Boolean>? = null
+    private var polFailoverJob: Job? = null
+    private var polLastFailoverAt = 0L
+
     private val initialPageReady = CompletableDeferred<Unit>()
 
     internal suspend fun awaitInitialProfilePage() = initialPageReady.await()
@@ -251,9 +264,14 @@ class MainViewModel(
             is MainServiceEvent.MeasureDelayResult -> {
                 if (!uiState.value.isRunning) return
                 _uiState.update { it.copy(isTesting = false, status = MainStatus.ConnectionTest(event.result)) }
+                if (event.result.delayMillis < 0) polFailover()
             }
 
             is MainServiceEvent.MeasureConfigSuccess -> {
+                if (event.requestId.isNotEmpty() && event.requestId == polPickRequestId) {
+                    polPickResults.trySend(event.result)
+                    return
+                }
                 val request = testRequests.bulk?.takeIf { it.id == event.requestId } ?: return
                 queueTestResult(event.result, request)
             }
@@ -265,6 +283,10 @@ class MainViewModel(
             }
 
             is MainServiceEvent.MeasureConfigFinish -> {
+                if (event.requestId.isNotEmpty() && event.requestId == polPickRequestId) {
+                    polPickResults.trySend(POL_PICK_DONE)
+                    return
+                }
                 val request = testRequests.bulk?.takeIf { it.id == event.requestId } ?: return
                 val scheduledFlush = testResultFlushJob
                 testResultFlushJob = viewModelScope.launch {
@@ -280,6 +302,10 @@ class MainViewModel(
             }
 
             is MainServiceEvent.MeasureConfigCancelled -> {
+                if (event.requestId.isNotEmpty() && event.requestId == polPickRequestId) {
+                    polPickResults.trySend(POL_PICK_DONE)
+                    return
+                }
                 if (testRequests.completeBulk(event.requestId) != null) {
                     cancelPendingTestResults()
                     resetTestStatus()
@@ -647,9 +673,15 @@ class MainViewModel(
                         count > 0 -> {
                             toast(getString(R.string.title_import_config_count, count))
                             setupGroupTab(forceRefresh = true)
+                            polPickAfterUpdate()
                         }
 
-                        countSub > 0 -> setupGroupTab(forceRefresh = true)
+                        countSub > 0 -> {
+                            // A pasted account link: start fresh, the app chooses the way again.
+                            PolAutoPick.clearManual()
+                            setupGroupTab(forceRefresh = true)
+                            polPickAfterUpdate()
+                        }
                         else -> toastError(R.string.toast_failure)
                     }
                 } catch (cancelled: CancellationException) {
@@ -669,6 +701,7 @@ class MainViewModel(
             onUpdated = {
                 onAction(MainAction.RefreshGroups)
                 refreshSelectedGuid()
+                polPickAfterUpdate()
             }
         )
     }
@@ -993,6 +1026,90 @@ class MainViewModel(
         }
     }
 
+    // ---------- Pol: automatic best server ----------
+
+    /**
+     * Measures every server of the selected subscription with the real-delay test and selects
+     * the working one with the lowest delay (a hand-picked server is kept while it works).
+     * Returns true when the selection changed. A second call while one runs waits for it.
+     */
+    suspend fun polPickBest(): Boolean {
+        polPickJob?.takeIf { it.isActive }?.let { return it.await() }
+        val job = viewModelScope.async { polPickBestNow() }
+        polPickJob = job
+        return job.await()
+    }
+
+    private suspend fun polPickBestNow(): Boolean {
+        val current = getSelectServer()
+        val order = withContext(ioDispatcher) { PolAutoPick.candidates(current) }
+        if (order.isEmpty()) return false
+        val manual = withContext(ioDispatcher) { PolAutoPick.isManual(current) }
+
+        val requestId = "pol-pick-" + UUID.randomUUID()
+        val results = Channel<RealPingResult>(Channel.UNLIMITED)
+        polPickResults = results
+        polPickRequestId = requestId
+        _uiState.update { it.copy(polPicking = true) }
+        val delays = mutableMapOf<String, Long>()
+        try {
+            sendMsg2TestService(
+                TestServiceMessage(key = AppConfig.MSG_MEASURE_CONFIG_START, serverGuids = order),
+                requestId
+            )
+            val startedAt = System.currentTimeMillis()
+            var firstSuccessAt: Long? = null
+            while (true) {
+                val now = System.currentTimeMillis()
+                if (PolAutoPick.isSettled(order.size, delays.size, startedAt, firstSuccessAt, now)) break
+                val wait = PolAutoPick.waitLeft(startedAt, firstSuccessAt, now).coerceAtLeast(1L)
+                val next = withTimeoutOrNull(wait) { results.receive() } ?: continue
+                if (next === POL_PICK_DONE) break
+                if (next.guid !in order) continue
+                delays[next.guid] = next.delayMillis
+                if (next.delayMillis > 0 && firstSuccessAt == null) firstSuccessAt = System.currentTimeMillis()
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            LogUtil.e(AppConfig.TAG, "Pol auto pick failed", e)
+        } finally {
+            polPickRequestId = null
+            _uiState.update { it.copy(polPicking = false) }
+        }
+        LogUtil.i(AppConfig.TAG, "Pol auto pick: ${delays.values} manual=$manual")
+
+        val choice = PolAutoPick.choose(current, order, delays, manual) ?: return false
+        if (choice == current) return false
+        withContext(ioDispatcher) {
+            if (manual) PolAutoPick.clearManual()
+            setSelectServer(choice)
+        }
+        _uiState.update { it.copy(selectedGuid = choice) }
+        return true
+    }
+
+    /** After a new link or a subscription update: pick the best server and move a running connection to it. */
+    fun polPickAfterUpdate() {
+        viewModelScope.launch {
+            if (polPickBest() && uiState.value.isRunning) LauncherManager.restartService(app)
+        }
+    }
+
+    /** The connected server did not answer: move to another that works (at most once per cooldown). */
+    private fun polFailover() {
+        val now = System.currentTimeMillis()
+        if (!PolAutoPick.failoverAllowed(polLastFailoverAt, now)) return
+        if (polFailoverJob?.isActive == true || uiState.value.polPicking) return
+        polLastFailoverAt = now
+        polFailoverJob = viewModelScope.launch {
+            if (polPickBest() && uiState.value.isRunning) {
+                toast(R.string.pol_route_switched)
+                LauncherManager.restartService(app)
+            }
+        }
+    }
+
     private fun cancelPendingTestResults() {
         testResultFlushJob?.cancel()
         testResultFlushJob = null
@@ -1195,5 +1312,8 @@ class MainViewModel(
     private companion object {
         const val SEARCH_QUERY_KEY = "main_search_query"
         const val TEST_RESULT_FLUSH_INTERVAL_MS = 500L
+
+        /** Marks the end of a Pol auto-pick measurement (finished or cancelled). */
+        val POL_PICK_DONE = RealPingResult("", 0L)
     }
 }

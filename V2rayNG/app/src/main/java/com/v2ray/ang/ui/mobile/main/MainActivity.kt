@@ -21,8 +21,11 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.enums.PermissionType
 import com.v2ray.ang.extension.toast
+import androidx.lifecycle.lifecycleScope
+import com.v2ray.ang.handler.PolAutoPick
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
+import kotlinx.coroutines.launch
 import com.v2ray.ang.ui.mobile.AboutActivity
 import com.v2ray.ang.ui.mobile.BackupActivity
 import com.v2ray.ang.ui.mobile.CheckUpdateActivity
@@ -182,7 +185,12 @@ open class MainActivity : HelperBaseComponentActivity() {
         if (mainViewModel.uiState.value.isRunning) {
             LauncherManager.stopService(this)
         } else {
-            requestServiceStart()
+            // Pol: first compare the servers of the account and select the best, then connect.
+            if (mainViewModel.uiState.value.polPicking) return
+            lifecycleScope.launch {
+                mainViewModel.polPickBest()
+                if (!mainViewModel.uiState.value.isRunning) requestServiceStart()
+            }
         }
     }
 
@@ -283,6 +291,8 @@ open class MainActivity : HelperBaseComponentActivity() {
 
     private fun setSelectServer(guid: String) {
         val selected = mainViewModel.uiState.value.selectedGuid
+        // Pol: a server chosen by hand is kept by the automatic choice while it works.
+        PolAutoPick.markManual(guid)
         if (guid != selected) {
             mainViewModel.updateSelectedGuid(guid)
             LauncherManager.restartService(this)
